@@ -351,10 +351,32 @@
 
             <div class="card">
               <div class="card-head">
-                <h2>Pi Coding Agent Integration</h2>
-                <button class="btn btn-primary btn-sm" id="btnSyncPiSettings">Sync Pi Config Now</button>
+                <div>
+                  <h2>Pi Coding Agent Integration</h2>
+                  <div class="muted small">Writes ~/.pi/agent/models.json &amp; settings.json</div>
+                </div>
+                <button class="btn btn-primary btn-sm" id="btnSavePiConfig">Save &amp; Sync Pi</button>
               </div>
               <div id="piConfigDetail" class="stack-sm"></div>
+              <div class="form-grid-3 mt-12">
+                <div>
+                  <label class="label-xs" for="piThinkingInput">Thinking Level</label>
+                  <select id="piThinkingInput" class="select">
+                    <option value="high">high (recommended)</option>
+                    <option value="medium">medium</option>
+                    <option value="low">low</option>
+                    <option value="off">off</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="label-xs" for="piTempInput">Temperature</label>
+                  <input id="piTempInput" type="number" step="0.05" min="0" max="2" class="input mono" value="1.0" />
+                </div>
+                <div>
+                  <label class="label-xs" for="piReserveInput">Compaction Reserve</label>
+                  <input id="piReserveInput" type="number" step="1024" min="1024" max="131072" class="input mono" value="32768" />
+                </div>
+              </div>
             </div>
           </div>
 

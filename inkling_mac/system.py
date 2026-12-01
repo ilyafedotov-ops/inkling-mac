@@ -194,7 +194,23 @@ def detect_engines(config: dict[str, Any] | None = None) -> dict[str, dict[str, 
         [str(home / ".local/bin/pi"), str(home / ".local/share/pi-inkling/bin/pi"), shutil.which("pi")],
     )
     uv_bin = shutil.which("uv") or (str(home / ".local/bin/uv") if (home / ".local/bin/uv").is_file() else None)
-    npm_bin = shutil.which("npm")
+    npm_bin = shutil.which("npm") or next(
+        (
+            p
+            for p in (
+                "/opt/homebrew/bin/npm",
+                "/usr/local/bin/npm",
+                str(home / ".local/share/mise/shims/npm"),
+                str(home / ".volta/bin/npm"),
+            )
+            if os.path.isfile(p) and os.access(p, os.X_OK)
+        ),
+        None,
+    )
+    brew_bin = shutil.which("brew") or next(
+        (p for p in ("/opt/homebrew/bin/brew", "/usr/local/bin/brew") if os.path.isfile(p) and os.access(p, os.X_OK)),
+        None,
+    )
 
     mtplx_ver = _cached_version(mtplx_bin)
     pi_ver = _cached_version(pi_bin)
@@ -206,6 +222,7 @@ def detect_engines(config: dict[str, Any] | None = None) -> dict[str, dict[str, 
         "pi": {"installed": bool(pi_bin), "path": pi_bin, "version": pi_ver},
         "uv": {"installed": bool(uv_bin), "path": uv_bin},
         "npm": {"installed": bool(npm_bin), "path": npm_bin},
+        "brew": {"installed": bool(brew_bin), "path": brew_bin},
         "python_mtplx": {"installed": bool(find_compatible_python()), "path": find_compatible_python()},
     }
 

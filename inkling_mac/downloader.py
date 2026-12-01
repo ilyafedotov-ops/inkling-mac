@@ -501,20 +501,25 @@ def install_mtplx_engine(
     return {"installed": True, "path": str(mtplx_bin)}
 
 
-def install_pi_agent(
-    prefix_dir: Path | None = None,
-    log_cb: Callable[[str], None] | None = None,
-) -> dict[str, Any]:
-    """Install @earendil-works/pi-coding-agent into ~/.local/share/pi-inkling and symlink ~/.local/bin/pi."""
-    npm = shutil.which("npm")
-    if not npm:
-        raise RuntimeError("npm is required to install the Pi coding agent (install Node.js via Homebrew or mise).")
-    prefix = prefix_dir or (Path.home() / ".local" / "share" / "pi-inkling")
-    prefix.mkdir(parents=True, exist_ok=True)
-    cmd = [npm, "install", "-g", "--prefix", str(prefix), "@earendil-works/pi-coding-agent"]
+def _find_npm() -> str | None:
+    home = Path.home()
+    candidates = [
+        shutil.which("npm"),
+        "/opt/homebrew/bin/npm",
+        "/usr/local/bin/npm",
+        str(home / ".local/share/mise/shims/npm"),
+        str(home / ".volta/bin/npm"),
+    ]
+    for c in candidates:
+        if c and os.path.isfile(c) and os.access(c, os.X_OK):
+            return c
+    return None
+
+
+def _run_streamed(cmd: list[str], log_cb: Callable[[str], None] | None = None, env: dict[str, str] | None = None) -> None:
     if log_cb:
         log_cb("$ " + " ".join(cmd))
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
     assert proc.stdout is not None
     tail: list[str] = []
     for line in proc.stdout:
@@ -524,15 +529,77 @@ def install_pi_agent(
             log_cb(s)
     rc = proc.wait()
     if rc != 0:
-        raise RuntimeError(f"Pi installation failed (exit {rc}):\n" + "\n".join(tail[-10:]))
+        raise RuntimeError(f"Command failed (exit {rc}): {' '.join(cmd)}\n" + "\n".join(tail[-12:]))
+
+
+def ensure_node_runtime(
+    allow_install: bool = True,
+    log_cb: Callable[[str], None] | None = None,
+) -> str:
+    """Locate npm or bootstrap Node.js via mise / Homebrew when allow_install is True."""
+    npm = _find_npm()
+    if npm:
+        return npm
+    if not allow_install:
+        raise RuntimeError("npm not found. Install Node.js (e.g. 'brew install node') and retry.")
+
+    mise = shutil.which("mise") or (str(Path.home() / ".local/bin/mise") if (Path.home() / ".local/bin/mise").is_file() else None)
+    brew = shutil.which("brew") or next(
+        (p for p in ("/opt/homebrew/bin/brew", "/usr/local/bin/brew") if os.path.isfile(p) and os.access(p, os.X_OK)),
+        None,
+    )
+
+    if mise:
+        if log_cb:
+            log_cb("npm not found; installing Node.js LTS via mise...")
+        _run_streamed([mise, "use", "-g", "node@lts"], log_cb=log_cb)
+        npm = _find_npm()
+        if npm:
+            return npm
+    if brew:
+        if log_cb:
+            log_cb("npm not found; installing Node.js via Homebrew (brew install node)...")
+        _run_streamed([brew, "install", "node"], log_cb=log_cb)
+        npm = _find_npm()
+        if npm:
+            return npm
+
+    raise RuntimeError(
+        "npm not found and neither Homebrew nor mise is available to install Node.js automatically. "
+        "Install Node.js from https://nodejs.org or install Homebrew (https://brew.sh) and run 'brew install node'."
+    )
+
+
+def install_pi_agent(
+    prefix_dir: Path | None = None,
+    auto_install_node: bool = True,
+    log_cb: Callable[[str], None] | None = None,
+) -> dict[str, Any]:
+    """Install @earendil-works/pi-coding-agent into ~/.local/share/pi-inkling and symlink ~/.local/bin/pi."""
+    npm = ensure_node_runtime(allow_install=auto_install_node, log_cb=log_cb)
+    prefix = prefix_dir or (Path.home() / ".local" / "share" / "pi-inkling")
+    prefix.mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ)
+    npm_dir = str(Path(npm).parent)
+    if npm_dir not in env.get("PATH", "").split(":"):
+        env["PATH"] = npm_dir + ":" + env.get("PATH", "")
+
+    _run_streamed(
+        [npm, "install", "-g", "--prefix", str(prefix), "@earendil-works/pi-coding-agent"],
+        log_cb=log_cb,
+        env=env,
+    )
 
     bin_src = prefix / "bin" / "pi"
     bin_dst = Path.home() / ".local" / "bin" / "pi"
     bin_dst.parent.mkdir(parents=True, exist_ok=True)
-    if bin_src.exists() and not bin_dst.exists():
-        bin_dst.symlink_to(bin_src)
+    if bin_src.exists():
+        if bin_dst.is_symlink() or not bin_dst.exists():
+            bin_dst.unlink(missing_ok=True)
+            bin_dst.symlink_to(bin_src)
 
     cfg = load_config()
-    cfg.setdefault("engines", {})["pi"] = str(bin_dst if bin_dst.exists() else bin_src)
+    resolved = str(bin_dst if bin_dst.exists() else bin_src)
+    cfg.setdefault("engines", {})["pi"] = resolved
     save_config(cfg)
-    return {"installed": True, "path": str(bin_dst if bin_dst.exists() else bin_src)}
+    return {"installed": True, "path": resolved, "npm": npm}

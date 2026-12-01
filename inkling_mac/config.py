@@ -68,6 +68,7 @@ def default_config() -> dict[str, Any]:
             "auto_sync": True,
             "default_thinking_level": "high",
             "reserve_tokens": 32768,
+            "temperature": 1.0,
         },
     }
 

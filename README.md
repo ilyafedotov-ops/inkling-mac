@@ -82,6 +82,10 @@ inkling-mac download pi-adapted-fp16      # Download FP16 pack + Pi LoRA and mer
 inkling-mac download owner/repo           # Download any Hugging Face repo directly
 inkling-mac inspect owner/repo            # Inspect HF repo files and sizes before downloading
 inkling-mac test [--pi]                   # Live API/MTP speed test (+ full Pi smoke test with --pi)
+inkling-mac pi install                    # Install/update Pi (auto-installs Node via Homebrew/mise if needed) & sync config
+inkling-mac pi status                     # Show Pi binary version and ~/.pi/agent config
+inkling-mac pi sync [PROFILE]             # Sync ~/.pi/agent/models.json & settings.json to a profile
+inkling-mac pi config --thinking high --temperature 1.0 --reserve-tokens 32768
 inkling-mac run                           # Auto-start server if stopped, then launch Pi
 inkling-mac chat                          # Open MTPLX built-in web UI at http://127.0.0.1:8089/
 inkling-mac logs [-f]                     # Show or stream server logs

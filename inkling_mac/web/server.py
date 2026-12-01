@@ -391,6 +391,28 @@ class ControlCenterHandler(BaseHTTPRequestHandler):
                 profile = body.get("profile") or get_status(cfg).get("profile") or cfg["server"].get("default_profile", "mtplx")
                 return self._send_json(sync_pi_config(profile, cfg))
 
+            if path == "/api/pi/config":
+                cfg = load_config()
+                pi_sec = cfg.setdefault("pi", {})
+                if "default_thinking_level" in body and body["default_thinking_level"] in ("high", "medium", "low", "off"):
+                    pi_sec["default_thinking_level"] = body["default_thinking_level"]
+                if "temperature" in body:
+                    temp = float(body["temperature"])
+                    if not (0.0 <= temp <= 2.0):
+                        return self._send_json({"error": "Temperature must be between 0.0 and 2.0"}, status=400)
+                    pi_sec["temperature"] = round(temp, 3)
+                if "reserve_tokens" in body:
+                    rtok = int(body["reserve_tokens"])
+                    if rtok < 1024 or rtok > 131072:
+                        return self._send_json({"error": "reserve_tokens must be between 1024 and 131072"}, status=400)
+                    pi_sec["reserve_tokens"] = rtok
+                if "auto_sync" in body:
+                    pi_sec["auto_sync"] = bool(body["auto_sync"])
+                save_config(cfg)
+                profile = body.get("profile") or get_status(cfg).get("profile") or cfg["server"].get("default_profile", "mtplx")
+                synced = sync_pi_config(profile, cfg)
+                return self._send_json({"saved": True, "synced": synced, "pi": cfg["pi"]})
+
             if path == "/api/hf/inspect":
                 repo_id = body.get("repo_id", "")
                 token = body.get("token")
@@ -491,9 +513,13 @@ class ControlCenterHandler(BaseHTTPRequestHandler):
                         invalidate_engine_cache()
                         return res
                     if eng == "pi":
-                        res = install_pi_agent(log_cb=lambda ln: JOBS.append_log(jid, ln))
+                        res = install_pi_agent(auto_install_node=True, log_cb=lambda ln: JOBS.append_log(jid, ln))
                         invalidate_engine_cache()
-                        return res
+                        cfg = load_config()
+                        prof = get_status(cfg).get("profile") or cfg["server"].get("default_profile", "mtplx")
+                        synced = sync_pi_config(prof, cfg)
+                        JOBS.append_log(jid, f"Synced Pi config: {synced['provider']}/{synced['model_id']} -> {synced['base_url']}")
+                        return {**res, "synced": synced}
                     if eng == "app":
                         return install_macos_app()
                     raise ValueError(f"Unknown engine '{eng}'")
@@ -565,7 +591,7 @@ class ControlCenterHandler(BaseHTTPRequestHandler):
                         if k in body["storage"]:
                             cfg["storage"][k] = str(body["storage"][k])
                 if isinstance(body.get("pi"), dict):
-                    for k in ("auto_sync", "default_thinking_level", "reserve_tokens"):
+                    for k in ("auto_sync", "default_thinking_level", "reserve_tokens", "temperature"):
                         if k in body["pi"]:
                             cfg["pi"][k] = body["pi"][k]
                 save_config(cfg)

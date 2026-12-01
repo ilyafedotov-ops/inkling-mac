@@ -225,5 +225,71 @@ class TestInklingMac(unittest.TestCase):
             httpd.server_close()
 
 
+    def test_pi_cli_config_and_web_api_pi_config(self):
+        from inkling_mac import cli
+
+        with tempfile.TemporaryDirectory() as tmp:
+            old_cfg_dir, old_cfg_path = config.CONFIG_DIR, config.CONFIG_PATH
+            old_home = os.environ.get("HOME")
+            httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), ControlCenterHandler)
+            port = httpd.server_address[1]
+            t = threading.Thread(target=httpd.serve_forever, daemon=True)
+            t.start()
+            try:
+                config.CONFIG_DIR = Path(tmp) / "cfg"
+                config.CONFIG_PATH = config.CONFIG_DIR / "config.json"
+                os.environ["HOME"] = tmp
+
+                # 1. CLI `pi config` updates config.json and ~/.pi/agent/*
+                rc = cli.main(["pi", "config", "--thinking", "medium", "--temperature", "0.7", "--reserve-tokens", "16384"])
+                self.assertEqual(rc, 0)
+                pi_info = runner.read_pi_config()
+                self.assertEqual(pi_info["thinking_level"], "medium")
+                self.assertAlmostEqual(pi_info["temperature"], 0.7)
+                self.assertEqual(pi_info["reserve_tokens"], 16384)
+
+                # 2. Web API POST /api/pi/config updates & re-syncs
+                body = json.dumps(
+                    {
+                        "default_thinking_level": "high",
+                        "temperature": 1.0,
+                        "reserve_tokens": 32768,
+                        "auto_sync": True,
+                        "profile": "mtplx",
+                    }
+                ).encode("utf-8")
+                req = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/pi/config",
+                    data=body,
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=5) as r:
+                    resp = json.load(r)
+                self.assertTrue(resp["saved"])
+                self.assertEqual(resp["synced"]["thinking_level"], "high")
+                self.assertEqual(resp["synced"]["reserve_tokens"], 32768)
+                self.assertAlmostEqual(resp["synced"]["temperature"], 1.0)
+
+                # 3. Invalid temperature rejected cleanly with 400
+                bad_req = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/pi/config",
+                    data=json.dumps({"temperature": 5.0}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    urllib.request.urlopen(bad_req, timeout=5)
+                self.assertEqual(ctx.exception.code, 400)
+                ctx.exception.close()
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
+                config.CONFIG_DIR = old_cfg_dir
+                config.CONFIG_PATH = old_cfg_path
+                if old_home is not None:
+                    os.environ["HOME"] = old_home
+
+
 if __name__ == "__main__":
     unittest.main()

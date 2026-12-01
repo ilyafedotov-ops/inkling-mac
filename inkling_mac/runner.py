@@ -93,8 +93,10 @@ def sync_pi_config(profile_id: str, cfg: dict[str, Any] | None = None) -> dict[s
     display = profile_display_name(profile_id, cfg)
     ctx = int(cfg["server"].get("context_window", 131072))
     max_tok = int(cfg["server"].get("max_tokens", 32768))
-    thinking = cfg.get("pi", {}).get("default_thinking_level") or cfg["server"].get("reasoning_effort", "high")
-    reserve = int(cfg.get("pi", {}).get("reserve_tokens", 32768))
+    pi_cfg = cfg.get("pi", {})
+    thinking = str(pi_cfg.get("default_thinking_level") or cfg["server"].get("reasoning_effort", "high"))
+    reserve = int(pi_cfg.get("reserve_tokens", 32768))
+    temperature = float(pi_cfg.get("temperature", 1.0))
 
     agent_dir = Path.home() / ".pi" / "agent"
     models_path = agent_dir / "models.json"
@@ -112,7 +114,7 @@ def sync_pi_config(profile_id: str, cfg: dict[str, Any] | None = None) -> dict[s
                 "reasoning": True,
                 "contextWindow": ctx,
                 "maxTokens": max_tok,
-                "samplingParams": {"temperature": 1.0},
+                "samplingParams": {"temperature": temperature},
                 "compat": {
                     "supportsReasoningEffort": True,
                     "maxTokensField": "max_tokens",
@@ -138,6 +140,8 @@ def sync_pi_config(profile_id: str, cfg: dict[str, Any] | None = None) -> dict[s
         "display_name": display,
         "base_url": f"{base_url}/v1",
         "thinking_level": thinking,
+        "reserve_tokens": reserve,
+        "temperature": temperature,
     }
 
 
@@ -158,11 +162,21 @@ def read_pi_config() -> dict[str, Any]:
         except Exception:
             pass
     inkling_prov = mdata.get("providers", {}).get("inkling-local", {})
+    models_list = inkling_prov.get("models") or []
+    first_model = models_list[0] if models_list else {}
+    cur_key = f"{sdata.get('defaultProvider', 'inkling-local')}/{sdata.get('defaultModel', 'inkling-pi')}"
+    reserve = (
+        sdata.get("compaction", {}).get("modelOverrides", {}).get(cur_key, {}).get("reserveTokens")
+    )
     return {
         "configured": bool(inkling_prov),
         "default_provider": sdata.get("defaultProvider"),
         "default_model": sdata.get("defaultModel"),
         "thinking_level": sdata.get("defaultThinkingLevel"),
+        "temperature": (first_model.get("samplingParams") or {}).get("temperature"),
+        "reserve_tokens": reserve,
+        "context_window": first_model.get("contextWindow"),
+        "max_tokens": first_model.get("maxTokens"),
         "base_url": inkling_prov.get("baseUrl"),
         "models_path": str(models_path),
         "settings_path": str(settings_path),

@@ -328,7 +328,13 @@
       {
         id: "pi",
         title: "Pi Coding Agent (@earendil-works/pi-coding-agent)",
-        sub: engines.pi.installed ? `${engines.pi.version} · ${engines.pi.path}` : "Requires npm; installs into ~/.local/share/pi-inkling",
+        sub: engines.pi.installed
+          ? `${engines.pi.version} · ${engines.pi.path}`
+          : engines.npm?.installed
+          ? "Installs into ~/.local/share/pi-inkling & auto-syncs ~/.pi/agent"
+          : engines.brew?.installed
+          ? "npm not found · will auto-install Node.js via Homebrew then install Pi"
+          : "Requires Node.js/npm (install Node or Homebrew first)",
         btn: engines.pi.installed ? "Update Pi" : "Install Pi",
       },
       {
@@ -352,9 +358,10 @@
       .join("");
 
     $("piConfigDetail").innerHTML = `
-      <div class="meta-box"><div class="meta-label">Default Model</div><div class="meta-val mono">${esc(pi?.default_provider || "—")}/${esc(pi?.default_model || "—")}</div></div>
-      <div class="meta-box"><div class="meta-label">Base URL</div><div class="meta-val mono">${esc(pi?.base_url || "not configured")}</div></div>
-      <div class="meta-box"><div class="meta-label">Thinking Level</div><div class="meta-val mono">${esc(pi?.thinking_level || "—")}</div></div>
+      <div class="grid-2" style="gap:8px">
+        <div class="meta-box"><div class="meta-label">Default Model</div><div class="meta-val mono">${esc(pi?.default_provider || "—")}/${esc(pi?.default_model || "—")}</div></div>
+        <div class="meta-box"><div class="meta-label">Base URL</div><div class="meta-val mono">${esc(pi?.base_url || "not configured")}</div></div>
+      </div>
       <div class="small muted mono">${esc(pi?.models_path || "")}</div>
     `;
 
@@ -371,6 +378,9 @@
     $("cfgAgentRewrites").checked = Boolean(config.server.agent_rewrites);
     $("cfgSsdCache").checked = Boolean(config.server.ssd_session_cache);
     $("cfgPiAutoSync").checked = Boolean(config.pi?.auto_sync);
+    $("piThinkingInput").value = config.pi?.default_thinking_level || pi?.thinking_level || "high";
+    $("piTempInput").value = config.pi?.temperature ?? pi?.temperature ?? 1.0;
+    $("piReserveInput").value = config.pi?.reserve_tokens ?? pi?.reserve_tokens ?? 32768;
 
     const defSel = $("cfgDefaultProfile");
     defSel.innerHTML = profiles.map((p) => `<option value="${esc(p.id)}">${esc(p.id)} — ${esc(p.short_model)}</option>`).join("");
@@ -659,7 +669,24 @@
     }
   };
   $("btnSyncPiHero").addEventListener("click", syncPi);
-  $("btnSyncPiSettings").addEventListener("click", syncPi);
+  $("btnSavePiConfig").addEventListener("click", async () => {
+    try {
+      const r = await api("/api/pi/config", {
+        method: "POST",
+        body: JSON.stringify({
+          default_thinking_level: $("piThinkingInput").value,
+          temperature: Number($("piTempInput").value),
+          reserve_tokens: Number($("piReserveInput").value),
+          auto_sync: $("cfgPiAutoSync").checked,
+          profile: $("heroProfileSelect").value,
+        }),
+      });
+      toast(`Saved & synced Pi (${r.synced.provider}/${r.synced.model_id}, thinking=${r.synced.thinking_level}, T=${r.synced.temperature})`);
+      refreshOverview();
+    } catch (e) {
+      toast(e.message, "err");
+    }
+  });
 
   $("dlVolumeSelect").addEventListener("change", () => {
     $("activeStorageLabel").textContent = $("dlVolumeSelect").value;

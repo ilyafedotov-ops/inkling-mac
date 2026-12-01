@@ -14,8 +14,8 @@ from pathlib import Path
 
 from . import __version__
 from .catalog import MODEL_RECIPES
-from .config import LOG_FILE, STATE_DIR, list_all_profiles, load_config, scan_local_packs
-from .downloader import download_custom_repo, download_recipe, inspect_hf_repo
+from .config import LOG_FILE, STATE_DIR, list_all_profiles, load_config, save_config, scan_local_packs
+from .downloader import download_custom_repo, download_recipe, inspect_hf_repo, install_pi_agent
 from .macos_app import install_macos_app
 from .runner import (
     build_server_command,
@@ -137,6 +137,21 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("pi_args", nargs=argparse.REMAINDER)
 
     sub.add_parser("chat", help="Open MTPLX built-in web chat at http://127.0.0.1:8089/")
+
+    p_pi = sub.add_parser("pi", help="Install, configure, sync, inspect, or launch the Pi coding agent")
+    pi_sub = p_pi.add_subparsers(dest="pi_cmd")
+    pi_sub.add_parser("status", help="Show Pi binary and ~/.pi/agent configuration")
+    p_pi_inst = pi_sub.add_parser("install", help="Install/update Pi (bootstraps Node via Homebrew/mise if needed)")
+    p_pi_inst.add_argument("--no-node-install", action="store_true", help="Fail instead of auto-installing Node.js")
+    p_pi_sync = pi_sub.add_parser("sync", help="Write ~/.pi/agent/models.json and settings.json for a profile")
+    p_pi_sync.add_argument("profile", nargs="?", default=None)
+    p_pi_cfg = pi_sub.add_parser("config", help="Update Pi defaults (thinking level, temperature, reserve tokens) and sync")
+    p_pi_cfg.add_argument("--thinking", choices=("high", "medium", "low", "off"), default=None)
+    p_pi_cfg.add_argument("--temperature", type=float, default=None)
+    p_pi_cfg.add_argument("--reserve-tokens", type=int, default=None)
+    p_pi_cfg.add_argument("--auto-sync", choices=("on", "off"), default=None)
+    p_pi_run = pi_sub.add_parser("run", help="Ensure server is running and launch Pi")
+    p_pi_run.add_argument("pi_args", nargs=argparse.REMAINDER)
 
     p_app = sub.add_parser("app", help="Install double-clickable macOS Inkling Mac.app launcher")
     p_app.add_argument("--dir", default=None, help="Target Applications directory (default: ~/Applications)")
@@ -309,6 +324,60 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         webbrowser.open(st["base_url"] + "/")
         return 0
+
+    if cmd == "pi":
+        cfg = load_config()
+        pi_cmd = args.pi_cmd or "status"
+        if pi_cmd == "status":
+            eng = detect_engines(cfg)
+            st = get_status(cfg)
+            pi_cfg = st["pi"]
+            print(f"Binary:       {eng['pi']['path'] or 'not installed'} ({eng['pi']['version'] or 'n/a'})")
+            print(f"Default:      {pi_cfg.get('default_provider') or '?'}/{pi_cfg.get('default_model') or '?'}")
+            print(f"Base URL:     {pi_cfg.get('base_url') or 'not configured'}")
+            print(f"Thinking:     {pi_cfg.get('thinking_level') or '?'}")
+            print(f"Temperature:  {pi_cfg.get('temperature') if pi_cfg.get('temperature') is not None else '?'}")
+            print(f"Reserve tok:  {pi_cfg.get('reserve_tokens') or '?'}")
+            print(f"Auto-sync:    {'on' if cfg.get('pi', {}).get('auto_sync', True) else 'off'}")
+            print(f"Config files: {pi_cfg.get('models_path')}, {pi_cfg.get('settings_path')}")
+            return 0
+        if pi_cmd == "install":
+            res = install_pi_agent(auto_install_node=not args.no_node_install, log_cb=lambda s: print(s, flush=True))
+            prof = get_active_profile() or cfg["server"].get("default_profile", "mtplx")
+            synced = sync_pi_config(prof, load_config())
+            print(f"Installed Pi at {res['path']} and synced {synced['provider']}/{synced['model_id']} -> {synced['base_url']}")
+            return 0
+        if pi_cmd == "sync":
+            prof = args.profile or get_active_profile() or cfg["server"].get("default_profile", "mtplx")
+            synced = sync_pi_config(prof, cfg)
+            print(json.dumps(synced, indent=2))
+            return 0
+        if pi_cmd == "config":
+            pi_sec = cfg.setdefault("pi", {})
+            if args.thinking is not None:
+                pi_sec["default_thinking_level"] = args.thinking
+            if args.temperature is not None:
+                pi_sec["temperature"] = args.temperature
+            if args.reserve_tokens is not None:
+                pi_sec["reserve_tokens"] = args.reserve_tokens
+            if args.auto_sync is not None:
+                pi_sec["auto_sync"] = args.auto_sync == "on"
+            save_config(cfg)
+            prof = get_active_profile() or cfg["server"].get("default_profile", "mtplx")
+            synced = sync_pi_config(prof, cfg)
+            print(json.dumps(synced, indent=2))
+            return 0
+        if pi_cmd == "run":
+            engines = detect_engines(cfg)
+            pi_bin = engines["pi"]["path"]
+            if not pi_bin:
+                print("inkling-mac: Pi binary not found. Run 'inkling-mac pi install' first.", file=sys.stderr)
+                return 1
+            st = get_status(cfg)
+            if not st["running"]:
+                prof = st["profile"] or cfg["server"].get("default_profile", "mtplx")
+                start_server(prof, wait_ready=True, cfg=cfg)
+            os.execvp(pi_bin, [pi_bin, *args.pi_args])
 
     if cmd == "app":
         dest = Path(args.dir).expanduser() if args.dir else None

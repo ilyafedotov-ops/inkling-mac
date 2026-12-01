@@ -219,8 +219,15 @@ def run_interactive_setup(on_launch_gui: Any | None = None) -> int:
                     print(green(f"   Pi installed at {res['path']}"))
                 except Exception as exc:
                     print(red(f"   Pi install failed: {exc}"))
+        elif engines.get("brew", {}).get("installed"):
+            if _confirm("npm not found. Install Node.js via Homebrew and install the Pi coding agent?", default=True):
+                try:
+                    res = install_pi_agent(auto_install_node=True, log_cb=lambda s: print(f"   {dim(s)}"))
+                    print(green(f"   Node.js + Pi installed at {res['path']}"))
+                except Exception as exc:
+                    print(red(f"   Pi install failed: {exc}"))
         else:
-            print(dim("   Skipping Pi coding agent (npm not found — you can still use MTPLX chat & OpenAI API)."))
+            print(dim("   Skipping Pi coding agent (Node.js/npm & Homebrew not found; install Node.js later and run 'inkling-mac pi install')."))
     else:
         print(green(f"   Pi coding agent already installed: {engines['pi']['path']} ({engines['pi']['version']})"))
 
