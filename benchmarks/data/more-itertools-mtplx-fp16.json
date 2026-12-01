@@ -1,0 +1,79 @@
+{
+  "engine": "mtplx_pi_oq_fp16",
+  "runs": [
+    {
+      "trial": "trial-1",
+      "engine": "mtplx_pi_oq_fp16",
+      "seed": 41,
+      "model": "inkling-2-mini-pi-adapted-fp16-mtplx-optimized-quality",
+      "first_correct_s": 71.288,
+      "first_focused_green_s": 71.288,
+      "pi_confirmed_full_suite_s": 86.161,
+      "final_answer_s": 92.055,
+      "checks": {
+        "focus": true,
+        "full": true,
+        "oracle": true
+      },
+      "tests_unchanged": true,
+      "changed_paths": [
+        "more_itertools/more.py"
+      ],
+      "output_tokens": 3266,
+      "tool_calls": 9,
+      "stop": "stop"
+    },
+    {
+      "trial": "trial-2",
+      "engine": "mtplx_pi_oq_fp16",
+      "seed": 42,
+      "model": "inkling-2-mini-pi-adapted-fp16-mtplx-optimized-quality",
+      "first_correct_s": 117.875,
+      "first_focused_green_s": 117.875,
+      "pi_confirmed_full_suite_s": 126.643,
+      "final_answer_s": 137.069,
+      "checks": {
+        "focus": true,
+        "full": true,
+        "oracle": true
+      },
+      "tests_unchanged": true,
+      "changed_paths": [
+        "more_itertools/more.py"
+      ],
+      "output_tokens": 5101,
+      "tool_calls": 11,
+      "stop": "stop"
+    },
+    {
+      "trial": "trial-3",
+      "engine": "mtplx_pi_oq_fp16",
+      "seed": 43,
+      "model": "inkling-2-mini-pi-adapted-fp16-mtplx-optimized-quality",
+      "first_correct_s": 102.181,
+      "first_focused_green_s": 102.181,
+      "pi_confirmed_full_suite_s": 111.242,
+      "final_answer_s": 122.836,
+      "checks": {
+        "focus": true,
+        "full": true,
+        "oracle": true
+      },
+      "tests_unchanged": true,
+      "changed_paths": [
+        "more_itertools/more.py"
+      ],
+      "output_tokens": 5012,
+      "tool_calls": 10,
+      "stop": "stop"
+    }
+  ],
+  "median": {
+    "first_correct_s": 102.181,
+    "pi_confirmed_full_suite_s": 111.242,
+    "final_answer_s": 122.836,
+    "output_tokens": 5012,
+    "tool_calls": 10
+  },
+  "passes": 3
+}

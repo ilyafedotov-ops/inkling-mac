@@ -1,0 +1,301 @@
+{
+  "mtplx_pi_oq_fp16": {
+    "candidate": "mtplx_pi_oq_fp16",
+    "model_id": "inkling-2-mini-pi-adapted-fp16-mtplx-optimized-quality",
+    "load_s": 26.7,
+    "speed": {
+      "decode_runs": [
+        {
+          "ttft_s": 0.592,
+          "total_s": 23.408,
+          "prompt_tokens": 57,
+          "cached_tokens": 0,
+          "completion_tokens": 1024,
+          "decode_tps": 44.85,
+          "finish": "length",
+          "timings": {
+            "prompt_n": 57,
+            "predicted_n": 1024,
+            "prompt_ms": 522.23,
+            "predicted_ms": 22873.711,
+            "prompt_per_second": 109.147,
+            "predicted_per_second": 44.768,
+            "draft_n": 1197,
+            "draft_n_accepted": 627
+          }
+        },
+        {
+          "ttft_s": 0.117,
+          "total_s": 23.856,
+          "prompt_tokens": 57,
+          "cached_tokens": 56,
+          "completion_tokens": 1024,
+          "decode_tps": 43.11,
+          "finish": "length",
+          "timings": {
+            "prompt_n": 57,
+            "predicted_n": 1024,
+            "prompt_ms": 43.247,
+            "predicted_ms": 23799.62,
+            "prompt_per_second": 1318.019,
+            "predicted_per_second": 43.026,
+            "draft_n": 1246,
+            "draft_n_accepted": 612
+          }
+        }
+      ],
+      "median_decode_tps": 43.98,
+      "cold_8k_turn1": {
+        "ttft_s": 16.092,
+        "total_s": 22.003,
+        "prompt_tokens": 7004,
+        "cached_tokens": 0,
+        "completion_tokens": 256,
+        "decode_tps": 43.86,
+        "finish": "length",
+        "timings": {
+          "prompt_n": 7004,
+          "predicted_n": 256,
+          "prompt_ms": 15708.859,
+          "predicted_ms": 6264.448,
+          "prompt_per_second": 445.863,
+          "predicted_per_second": 40.866,
+          "draft_n": 278,
+          "draft_n_accepted": 165
+        }
+      },
+      "cached_8k_turn2": {
+        "ttft_s": 0.579,
+        "total_s": 6.813,
+        "prompt_tokens": 7047,
+        "cached_tokens": 7004,
+        "completion_tokens": 256,
+        "decode_tps": 41.26,
+        "finish": "length",
+        "timings": {
+          "prompt_n": 7047,
+          "predicted_n": 256,
+          "prompt_ms": 390.817,
+          "predicted_ms": 6391.093,
+          "prompt_per_second": 18031.455,
+          "predicted_per_second": 40.056,
+          "draft_n": 315,
+          "draft_n_accepted": 156
+        }
+      },
+      "footprint_gb": 22.03
+    },
+    "coding": [
+      {
+        "seed": 41,
+        "wall_s": 8.333,
+        "pass": true,
+        "tools": [
+          "read",
+          "edit"
+        ],
+        "tool_calls": 2,
+        "tool_errors": 0,
+        "output_tokens": 196,
+        "finish": "stop"
+      },
+      {
+        "seed": 42,
+        "wall_s": 8.123,
+        "pass": true,
+        "tools": [
+          "read",
+          "edit",
+          "bash"
+        ],
+        "tool_calls": 3,
+        "tool_errors": 1,
+        "output_tokens": 345,
+        "finish": "stop"
+      },
+      {
+        "seed": 43,
+        "wall_s": 7.146,
+        "pass": true,
+        "tools": [
+          "read",
+          "edit"
+        ],
+        "tool_calls": 2,
+        "tool_errors": 0,
+        "output_tokens": 318,
+        "finish": "stop"
+      }
+    ],
+    "multifile": [
+      {
+        "seed": 41,
+        "wall_s": 68.041,
+        "confirmed_s": 60.314,
+        "public_pass": true,
+        "heldout_pass": true,
+        "tests_untouched": true,
+        "tool_calls": 5,
+        "tool_errors": 1,
+        "output_tokens": 2775,
+        "finish": "stop"
+      },
+      {
+        "seed": 42,
+        "wall_s": 70.829,
+        "confirmed_s": 58.015,
+        "public_pass": true,
+        "heldout_pass": false,
+        "tests_untouched": true,
+        "tool_calls": 6,
+        "tool_errors": 3,
+        "output_tokens": 2608,
+        "finish": "stop"
+      },
+      {
+        "seed": 43,
+        "wall_s": 78.239,
+        "confirmed_s": 71.834,
+        "public_pass": true,
+        "heldout_pass": true,
+        "tests_untouched": true,
+        "tool_calls": 8,
+        "tool_errors": 1,
+        "output_tokens": 3254,
+        "finish": "stop"
+      }
+    ]
+  },
+  "omlx_pi_oq_fp16": {
+    "candidate": "omlx_pi_oq_fp16",
+    "model_id": "Inkling-2-Mini-pi-adapted-FP16-MTPLX-Optimized-Quality",
+    "load_s": 16.37,
+    "speed": {
+      "decode_runs": [
+        {
+          "ttft_s": 0.84,
+          "total_s": 31.171,
+          "prompt_tokens": 57,
+          "cached_tokens": 0,
+          "completion_tokens": 1024,
+          "decode_tps": 33.73,
+          "finish": "length",
+          "timings": null
+        },
+        {
+          "ttft_s": 0.318,
+          "total_s": 30.447,
+          "prompt_tokens": 57,
+          "cached_tokens": 56,
+          "completion_tokens": 1024,
+          "decode_tps": 33.96,
+          "finish": "length",
+          "timings": null
+        }
+      ],
+      "median_decode_tps": 33.84,
+      "cold_8k_turn1": {
+        "ttft_s": 13.552,
+        "total_s": 22.285,
+        "prompt_tokens": 7004,
+        "cached_tokens": 0,
+        "completion_tokens": 256,
+        "decode_tps": 29.2,
+        "finish": "length",
+        "timings": null
+      },
+      "cached_8k_turn2": {
+        "ttft_s": 0.778,
+        "total_s": 8.923,
+        "prompt_tokens": 7047,
+        "cached_tokens": 7003,
+        "completion_tokens": 256,
+        "decode_tps": 31.31,
+        "finish": "length",
+        "timings": null
+      },
+      "footprint_gb": 23.44
+    },
+    "coding": [
+      {
+        "seed": 41,
+        "wall_s": 9.154,
+        "pass": true,
+        "tools": [
+          "read",
+          "edit"
+        ],
+        "tool_calls": 2,
+        "tool_errors": 0,
+        "output_tokens": 196,
+        "finish": "stop"
+      },
+      {
+        "seed": 42,
+        "wall_s": 11.182,
+        "pass": true,
+        "tools": [
+          "read",
+          "edit",
+          "read"
+        ],
+        "tool_calls": 3,
+        "tool_errors": 0,
+        "output_tokens": 253,
+        "finish": "stop"
+      },
+      {
+        "seed": 43,
+        "wall_s": 11.279,
+        "pass": true,
+        "tools": [
+          "read",
+          "read",
+          "edit"
+        ],
+        "tool_calls": 3,
+        "tool_errors": 0,
+        "output_tokens": 295,
+        "finish": "stop"
+      }
+    ],
+    "multifile": [
+      {
+        "seed": 41,
+        "wall_s": 153.834,
+        "confirmed_s": 80.003,
+        "public_pass": true,
+        "heldout_pass": true,
+        "tests_untouched": true,
+        "tool_calls": 7,
+        "tool_errors": 0,
+        "output_tokens": 4633,
+        "finish": "stop"
+      },
+      {
+        "seed": 42,
+        "wall_s": 84.416,
+        "confirmed_s": 71.989,
+        "public_pass": true,
+        "heldout_pass": true,
+        "tests_untouched": true,
+        "tool_calls": 5,
+        "tool_errors": 1,
+        "output_tokens": 2506,
+        "finish": "stop"
+      },
+      {
+        "seed": 43,
+        "wall_s": 88.266,
+        "confirmed_s": 69.919,
+        "public_pass": true,
+        "heldout_pass": false,
+        "tests_untouched": true,
+        "tool_calls": 7,
+        "tool_errors": 1,
+        "output_tokens": 2709,
+        "finish": "stop"
+      }
+    ]
+  }
+}

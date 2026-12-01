@@ -1,0 +1,4 @@
+{"runtime": "mtplx-bare-speed", "prompt": "code", "run": 1, "ttft_s": 0.41, "completion_tokens": 768, "decode_tok_s": 48.6, "total_s": 16.2}
+{"runtime": "mtplx-bare-speed", "prompt": "code", "run": 2, "ttft_s": 0.14, "completion_tokens": 768, "decode_tok_s": 51.7, "total_s": 15.0}
+{"runtime": "mtplx-bare-speed", "prompt": "chat", "run": 1, "ttft_s": 0.33, "completion_tokens": 768, "decode_tok_s": 47.4, "total_s": 16.5}
+{"runtime": "mtplx-bare-speed", "prompt": "chat", "run": 2, "ttft_s": 0.1, "completion_tokens": 768, "decode_tok_s": 47.0, "total_s": 16.5}

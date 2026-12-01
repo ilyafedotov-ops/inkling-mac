@@ -1,0 +1,4 @@
+{"runtime": "omlx-oq4e-mtp", "prompt": "code", "run": 1, "ttft_s": 0.72, "completion_tokens": 768, "decode_tok_s": 61.4, "total_s": 13.2}
+{"runtime": "omlx-oq4e-mtp", "prompt": "code", "run": 2, "ttft_s": 0.2, "completion_tokens": 768, "decode_tok_s": 52.0, "total_s": 14.9}
+{"runtime": "omlx-oq4e-mtp", "prompt": "chat", "run": 1, "ttft_s": 0.42, "completion_tokens": 768, "decode_tok_s": 47.4, "total_s": 16.6}
+{"runtime": "omlx-oq4e-mtp", "prompt": "chat", "run": 2, "ttft_s": 0.2, "completion_tokens": 768, "decode_tok_s": 30.2, "total_s": 25.6}

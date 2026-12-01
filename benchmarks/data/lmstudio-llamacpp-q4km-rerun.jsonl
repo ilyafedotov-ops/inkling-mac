@@ -1,0 +1,4 @@
+{"runtime": "lmstudio-llamacpp-q4km-rerun", "prompt": "code", "run": 1, "ttft_s": 0.53, "completion_tokens": 768, "decode_tok_s": 27.9, "total_s": 28.0}
+{"runtime": "lmstudio-llamacpp-q4km-rerun", "prompt": "code", "run": 2, "ttft_s": 0.19, "completion_tokens": 768, "decode_tok_s": 27.8, "total_s": 27.8}
+{"runtime": "lmstudio-llamacpp-q4km-rerun", "prompt": "chat", "run": 1, "ttft_s": 0.42, "completion_tokens": 768, "decode_tok_s": 28.0, "total_s": 27.8}
+{"runtime": "lmstudio-llamacpp-q4km-rerun", "prompt": "chat", "run": 2, "ttft_s": 0.2, "completion_tokens": 768, "decode_tok_s": 27.4, "total_s": 28.2}

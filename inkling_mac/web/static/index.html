@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inkling Mac — Control Center</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <defs>
+              <linearGradient id="inkGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2dd4bf" />
+                <stop offset="55%" stop-color="#818cf8" />
+                <stop offset="100%" stop-color="#e879f9" />
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="34" height="34" rx="10" fill="#101727" stroke="url(#inkGrad)" stroke-opacity="0.55" stroke-width="1.5"/>
+            <circle cx="18" cy="18" r="9.5" stroke="url(#inkGrad)" stroke-width="2.2" />
+            <circle cx="18" cy="18" r="3.4" fill="url(#inkGrad)" />
+            <circle cx="25.2" cy="11.2" r="2.2" fill="#2dd4bf" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Inkling Mac</div>
+          <div class="brand-sub" id="appVersion">Control Center</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main navigation">
+        <button class="nav-item active" data-tab="dashboard">
+          <span class="nav-icon">◈</span><span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-tab="models">
+          <span class="nav-icon">⬡</span><span>Models &amp; HF Hub</span>
+          <span class="nav-badge" id="navPacksCount">0</span>
+        </button>
+        <button class="nav-item" data-tab="playground">
+          <span class="nav-icon">⚡</span><span>Playground &amp; Tests</span>
+        </button>
+        <button class="nav-item" data-tab="logs">
+          <span class="nav-icon">▤</span><span>Live Logs</span>
+        </button>
+        <button class="nav-item" data-tab="benchmarks">
+          <span class="nav-icon">◔</span><span>Benchmarks</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <span class="nav-icon">⚙</span><span>Settings &amp; Engines</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mini-status">
+          <span class="dot" id="sidebarDot"></span>
+          <div class="mini-status-text">
+            <div id="sidebarState">Checking…</div>
+            <div class="mono muted small" id="sidebarPort">127.0.0.1:8089</div>
+          </div>
+        </div>
+        <div class="sidebar-quick-links">
+          <button class="btn btn-ghost btn-xs" id="btnOpenChatSide" title="Open MTPLX built-in web chat">Web Chat ↗</button>
+          <button class="btn btn-ghost btn-xs" id="btnLaunchPiSide" title="Open Pi coding agent in Terminal">Run Pi ↗</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main workspace -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div>
+          <h1 class="page-title" id="pageTitle">Dashboard</h1>
+          <div class="page-sub" id="pageSub">Local Inkling 2 Mini inference server &amp; Apple Silicon telemetry</div>
+        </div>
+        <div class="topbar-actions">
+          <div class="pill-chip mono" id="hwBadge">Apple Silicon</div>
+          <button class="btn btn-ghost btn-sm" id="btnRefreshAll" title="Refresh status &amp; disk telemetry">↻ Refresh</button>
+        </div>
+      </header>
+
+      <div id="warningHost"></div>
+
+      <main class="content">
+        <!-- TAB 1: DASHBOARD -->
+        <section class="tab-panel active" id="tab-dashboard">
+          <!-- Hero Server Card -->
+          <div class="card hero-card">
+            <div class="hero-left">
+              <div class="status-row">
+                <span class="status-pill" id="heroStatusPill"><span class="dot"></span><span id="heroStatusText">CONNECTING…</span></span>
+                <span class="mono muted" id="heroProfileLabel">No active profile</span>
+              </div>
+              <div class="hero-endpoint">
+                <span class="mono" id="heroEndpoint">http://127.0.0.1:8089/v1</span>
+                <button class="btn btn-ghost btn-xs" id="btnCopyEndpoint">Copy URL</button>
+              </div>
+              <div class="hero-meta-grid">
+                <div class="meta-box">
+                  <div class="meta-label">Served Model</div>
+                  <div class="meta-val mono" id="heroModel">—</div>
+                </div>
+                <div class="meta-box">
+                  <div class="meta-label">Memory (RSS)</div>
+                  <div class="meta-val mono" id="heroRss">0.00 GB</div>
+                </div>
+                <div class="meta-box">
+                  <div class="meta-label">Uptime</div>
+                  <div class="meta-val mono" id="heroUptime">—</div>
+                </div>
+                <div class="meta-box">
+                  <div class="meta-label">Pi Default</div>
+                  <div class="meta-val mono" id="heroPiCfg">—</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-right">
+              <div class="control-stack">
+                <div class="profile-select-wrap">
+                  <label class="label-xs" for="heroProfileSelect">Active Profile</label>
+                  <select id="heroProfileSelect" class="select"></select>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-primary" id="btnServerStart">Start Server</button>
+                  <button class="btn btn-danger" id="btnServerStop" disabled>Stop</button>
+                  <button class="btn btn-ghost" id="btnServerRestart" disabled>Restart</button>
+                </div>
+                <div class="btn-row">
+                  <button class="btn btn-ghost btn-sm" id="btnOpenChatHero">Open MTPLX Chat ↗</button>
+                  <button class="btn btn-ghost btn-sm" id="btnSyncPiHero">Sync Pi Config</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Telemetry Row -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h2>Storage Volumes</h2>
+                <span class="muted small">Keep 20 GB packs on external SSD when available</span>
+              </div>
+              <div id="volumesList" class="stack-sm"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Runtime Stack</h2>
+                <button class="btn btn-ghost btn-xs" data-goto="settings">Manage →</button>
+              </div>
+              <div id="enginesSummary" class="engine-grid"></div>
+            </div>
+          </div>
+
+          <!-- Profiles Matrix -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Inference Profiles</h2>
+                <div class="muted small">One-click switch stops the active server, syncs ~/.pi/agent config, and boots the selected stack</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" data-goto="models">+ Download Models</button>
+            </div>
+            <div id="profilesGrid" class="profiles-grid"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: MODELS & HF HUB -->
+        <section class="tab-panel" id="tab-models">
+          <!-- Storage Target Selector -->
+          <div class="card compact-bar">
+            <div class="bar-left">
+              <div class="label-xs">Download Destination Folder</div>
+              <div class="mono small" id="activeStorageLabel">Loading…</div>
+            </div>
+            <div class="bar-right">
+              <select id="dlVolumeSelect" class="select select-sm"></select>
+              <button class="btn btn-ghost btn-sm" id="btnOpenStorageFinder">Reveal in Finder</button>
+            </div>
+          </div>
+
+          <!-- Curated Hugging Face Catalog -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Curated Hugging Face Catalog</h2>
+                <div class="muted small">Verified Inkling 2 Mini packs with resumable downloads and automatic FP32→FP16 Pi-LoRA merging</div>
+              </div>
+            </div>
+            <div id="catalogGrid" class="catalog-grid"></div>
+          </div>
+
+          <!-- Custom Hugging Face Repo Downloader -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Download Any Hugging Face Repository</h2>
+                <div class="muted small">Inspect files and total size first, then download directly with resume support</div>
+              </div>
+            </div>
+            <div class="form-grid-3">
+              <div>
+                <label class="label-xs" for="customRepoInput">Hugging Face Repo ID</label>
+                <input id="customRepoInput" class="input mono" placeholder="Youssofal/Inkling-2-Mini-MTPLX-Bare-Speed" />
+              </div>
+              <div>
+                <label class="label-xs" for="customPatternInput">File Glob Filter (optional)</label>
+                <input id="customPatternInput" class="input mono" placeholder="e.g. *Q8_0.gguf or blank for all" />
+              </div>
+              <div>
+                <label class="label-xs" for="customTokenInput">HF Token (optional, gated repos)</label>
+                <input id="customTokenInput" class="input mono" type="password" placeholder="hf_..." autocomplete="off" />
+              </div>
+            </div>
+            <div class="btn-row mt-12">
+              <button class="btn btn-ghost" id="btnInspectHf">Inspect Repo</button>
+              <button class="btn btn-primary" id="btnDownloadCustom">Download Repo</button>
+            </div>
+            <div id="hfInspectResult" class="inspect-box hidden"></div>
+          </div>
+
+          <!-- Local Detected Packs -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Installed Local Packs</h2>
+                <div class="muted small">Detected automatically across external SSDs and local caches</div>
+              </div>
+            </div>
+            <div id="localPacksTable" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: PLAYGROUND & TESTS -->
+        <section class="tab-panel" id="tab-playground">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Live API &amp; MTP Speed Check</h2>
+                  <div class="muted small">Streams a live completion on :8089 to verify TTFT, decode tok/s, and MTP acceptance</div>
+                </div>
+                <button class="btn btn-primary btn-sm" id="btnRunApiTest">Run API Test</button>
+              </div>
+              <div id="apiTestOutput" class="test-result-box">
+                <span class="muted">Click "Run API Test" while a server is running.</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>End-to-End Pi Coding Smoke Test</h2>
+                  <div class="muted small">Launches Pi in a temp workspace to edit src/calc.py and run Python assertions</div>
+                </div>
+                <button class="btn btn-primary btn-sm" id="btnRunPiTest">Run Pi Smoke Test</button>
+              </div>
+              <div id="piTestOutput" class="test-result-box">
+                <span class="muted">Verifies live Pi tool calling, file edit, bash execution, and zero tool errors.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Quick Prompt Check</h2>
+                <div class="muted small">Send a quick prompt directly to the active local server (for full multi-turn chat, open MTPLX Web Chat)</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="btnOpenChatPlay">Open Full MTPLX Web Chat ↗</button>
+            </div>
+            <div class="chat-prompt-row">
+              <textarea id="quickPromptInput" class="textarea" rows="3" placeholder="Ask Inkling 2 Mini anything… e.g. Write a Python decorator that retries transient errors with exponential backoff."></textarea>
+            </div>
+            <div class="btn-row mt-12">
+              <button class="btn btn-primary" id="btnSendQuickPrompt">Send Prompt</button>
+              <label class="inline-field">
+                <span class="muted small">Max tokens</span>
+                <input id="quickMaxTokens" type="number" class="input input-xs mono" value="512" min="32" max="4096" />
+              </label>
+              <span class="mono small muted" id="quickChatStats"></span>
+            </div>
+            <div id="quickChatResponse" class="chat-output hidden"></div>
+          </div>
+        </section>
+
+        <!-- TAB 4: LIVE LOGS -->
+        <section class="tab-panel" id="tab-logs">
+          <div class="card log-card">
+            <div class="card-head">
+              <div>
+                <h2>Live Inference Server Logs</h2>
+                <div class="mono small muted" id="logFilePath">~/Library/Logs/inkling-pi-server.log</div>
+              </div>
+              <div class="btn-row">
+                <input id="logFilter" class="input input-sm mono" placeholder="Filter lines…" />
+                <label class="toggle-inline small"><input type="checkbox" id="logAutoScroll" checked /> Auto-scroll</label>
+                <button class="btn btn-ghost btn-sm" id="btnPauseLogs">Pause</button>
+                <button class="btn btn-ghost btn-sm" id="btnClearLogs">Clear</button>
+              </div>
+            </div>
+            <pre id="logTerminal" class="log-terminal"></pre>
+          </div>
+        </section>
+
+        <!-- TAB 5: BENCHMARKS -->
+        <section class="tab-panel" id="tab-benchmarks">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Verified M4 Pro 48 GB Benchmarks (2026-12-01)</h2>
+                <div class="muted small">Controlled head-to-head runs: 128k context, reasoning_effort=high, seeds 41–43, one server at a time</div>
+              </div>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi-card">
+                <div class="kpi-val accent">4.77×</div>
+                <div class="kpi-lbl">Faster on more-itertools #1257 vs llama.cpp Q8_0 (122.8 s vs 585.8 s)</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-val">44.0 <span class="unit">tok/s</span></div>
+                <div class="kpi-lbl">Sustained decode (54–63 tok/s in live Pi turns) with native MTP depth 3</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-val">0.9904</div>
+                <div class="kpi-lbl">FP16 LoRA delta correlation (vs 0.7483 in BF16) at identical 19 GB size</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-val">0.579 <span class="unit">s</span></div>
+                <div class="kpi-lbl">Cached 7k follow-up TTFT with 16 GB SSD session prefix cache</div>
+              </div>
+            </div>
+            <div id="benchCharts" class="grid-2 mt-16"></div>
+            <div id="benchTable" class="table-wrap mt-16"></div>
+          </div>
+        </section>
+
+        <!-- TAB 6: SETTINGS & ENGINES -->
+        <section class="tab-panel" id="tab-settings">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <h2>Install / Update Components</h2>
+              </div>
+              <div id="engineActionsList" class="stack-sm"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h2>Pi Coding Agent Integration</h2>
+                <button class="btn btn-primary btn-sm" id="btnSyncPiSettings">Sync Pi Config Now</button>
+              </div>
+              <div id="piConfigDetail" class="stack-sm"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Server &amp; Runtime Configuration</h2>
+                <div class="muted small">Saved to ~/.config/inkling-mac/config.json — restart server after changing flags</div>
+              </div>
+              <button class="btn btn-primary" id="btnSaveConfig">Save Settings</button>
+            </div>
+            <div class="form-grid-3">
+              <div>
+                <label class="label-xs" for="cfgPort">Server Port (127.0.0.1)</label>
+                <input id="cfgPort" type="number" class="input mono" value="8089" />
+              </div>
+              <div>
+                <label class="label-xs" for="cfgDefaultProfile">Default Profile</label>
+                <select id="cfgDefaultProfile" class="select"></select>
+              </div>
+              <div>
+                <label class="label-xs" for="cfgMtpDepth">MTP Draft Depth (recommended: 3)</label>
+                <input id="cfgMtpDepth" type="number" class="input mono" min="1" max="8" value="3" />
+              </div>
+              <div>
+                <label class="label-xs" for="cfgEffort">Reasoning Effort</label>
+                <select id="cfgEffort" class="select">
+                  <option value="high">high</option>
+                  <option value="medium">medium</option>
+                  <option value="low">low</option>
+                </select>
+              </div>
+              <div>
+                <label class="label-xs" for="cfgContext">Context Window</label>
+                <input id="cfgContext" type="number" class="input mono" value="131072" />
+              </div>
+              <div>
+                <label class="label-xs" for="cfgMaxTokens">Max Output Tokens</label>
+                <input id="cfgMaxTokens" type="number" class="input mono" value="32768" />
+              </div>
+              <div>
+                <label class="label-xs" for="cfgCacheSize">SSD Session Cache Cap</label>
+                <input id="cfgCacheSize" class="input mono" value="16G" />
+              </div>
+              <div>
+                <label class="label-xs" for="cfgCacheDir">SSD Session Cache Directory</label>
+                <input id="cfgCacheDir" class="input mono" />
+              </div>
+              <div>
+                <label class="label-xs" for="cfgMtplxDir">MTPLX Packs Directory</label>
+                <input id="cfgMtplxDir" class="input mono" />
+              </div>
+            </div>
+            <div class="btn-row mt-12">
+              <label class="toggle-inline"><input type="checkbox" id="cfgAgentRewrites" checked /> Enable MTPLX --agent-rewrites</label>
+              <label class="toggle-inline"><input type="checkbox" id="cfgSsdCache" checked /> Enable SSD session cache</label>
+              <label class="toggle-inline"><input type="checkbox" id="cfgPiAutoSync" checked /> Auto-sync ~/.pi/agent on start/switch</label>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Floating Activity / Downloads Tray -->
+  <div id="jobsTray" class="jobs-tray hidden" aria-live="polite">
+    <div class="jobs-tray-head">
+      <span class="bold">Activity &amp; Downloads</span>
+      <button class="btn btn-ghost btn-xs" id="btnToggleTray">Hide</button>
+    </div>
+    <div id="jobsList" class="jobs-list"></div>
+  </div>
+
+  <div id="toastHost" class="toast-host"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+{"runtime": "ollama-nvfp4", "prompt": "code", "run": 1, "ttft_s": 0.78, "completion_tokens": 768, "decode_tok_s": 27.1, "total_s": 29.1}
+{"runtime": "ollama-nvfp4", "prompt": "code", "run": 2, "ttft_s": 0.25, "completion_tokens": 768, "decode_tok_s": 30.1, "total_s": 25.7}
+{"runtime": "ollama-nvfp4", "prompt": "chat", "run": 1, "ttft_s": 0.55, "completion_tokens": 768, "decode_tok_s": 17.3, "total_s": 44.8}
+{"runtime": "ollama-nvfp4", "prompt": "chat", "run": 2, "ttft_s": 0.25, "completion_tokens": 768, "decode_tok_s": 20.4, "total_s": 37.9}

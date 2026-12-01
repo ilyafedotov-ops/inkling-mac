@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+
+# Foreground runner for Inkling 2 Mini on 127.0.0.1:8089.
+# Delegates to `inkling-mac start <profile> --foreground` using ~/.config/inkling-mac/config.json.
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  SOURCE="$(readlink "$SOURCE")"
+  [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+BIN_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+
+PROFILE="${1:-}"
+if [ -n "$PROFILE" ]; then
+  exec "$BIN_DIR/inkling-mac" start "$PROFILE" --foreground
+else
+  exec "$BIN_DIR/inkling-mac" start --foreground
+fi

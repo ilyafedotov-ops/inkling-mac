@@ -1,0 +1,40 @@
+{"config": "high", "task": "digitsum", "seed": 11, "ok": true, "think_tokens": 1098, "answer_tokens": 192, "wall_s": 24.5, "error": null}
+{"config": "high", "task": "digitsum", "seed": 23, "ok": true, "think_tokens": 688, "answer_tokens": 156, "wall_s": 15.3, "error": null}
+{"config": "high", "task": "dice", "seed": 11, "ok": true, "think_tokens": 268, "answer_tokens": 88, "wall_s": 6.7, "error": null}
+{"config": "high", "task": "dice", "seed": 23, "ok": true, "think_tokens": 390, "answer_tokens": 79, "wall_s": 8.8, "error": null}
+{"config": "high", "task": "lru", "seed": 11, "ok": true, "think_tokens": 1523, "answer_tokens": 202, "wall_s": 31.2, "error": null}
+{"config": "high", "task": "lru", "seed": 23, "ok": true, "think_tokens": 850, "answer_tokens": 209, "wall_s": 18.4, "error": null}
+{"config": "high", "task": "duration", "seed": 11, "ok": true, "think_tokens": 791, "answer_tokens": 108, "wall_s": 18.6, "error": null}
+{"config": "high", "task": "duration", "seed": 23, "ok": true, "think_tokens": 704, "answer_tokens": 169, "wall_s": 17.8, "error": null}
+{"config": "high", "task": "palindrome", "seed": 11, "ok": false, "think_tokens": 1378, "answer_tokens": 2, "wall_s": 28.7, "error": null}
+{"config": "high", "task": "palindrome", "seed": 23, "ok": true, "think_tokens": 2083, "answer_tokens": 295, "wall_s": 43.5, "error": null}
+{"config": "medium", "task": "digitsum", "seed": 11, "ok": true, "think_tokens": 330, "answer_tokens": 150, "wall_s": 9.0, "error": null}
+{"config": "medium", "task": "digitsum", "seed": 23, "ok": true, "think_tokens": 250, "answer_tokens": 131, "wall_s": 6.7, "error": null}
+{"config": "medium", "task": "dice", "seed": 11, "ok": false, "think_tokens": 259, "answer_tokens": 43, "wall_s": 5.8, "error": null}
+{"config": "medium", "task": "dice", "seed": 23, "ok": false, "think_tokens": 45, "answer_tokens": 2, "wall_s": 1.1, "error": null}
+{"config": "medium", "task": "lru", "seed": 11, "ok": false, "think_tokens": 3, "answer_tokens": 2, "wall_s": 0.7, "error": null}
+{"config": "medium", "task": "lru", "seed": 23, "ok": false, "think_tokens": 24, "answer_tokens": 2, "wall_s": 0.7, "error": null}
+{"config": "medium", "task": "duration", "seed": 11, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "medium", "task": "duration", "seed": 23, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "medium", "task": "palindrome", "seed": 11, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "medium", "task": "palindrome", "seed": 23, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low", "task": "digitsum", "seed": 11, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low", "task": "digitsum", "seed": 23, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low", "task": "dice", "seed": 11, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low", "task": "dice", "seed": 23, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low", "task": "lru", "seed": 11, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low", "task": "lru", "seed": 23, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low", "task": "duration", "seed": 11, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low", "task": "duration", "seed": 23, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low", "task": "palindrome", "seed": 11, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low", "task": "palindrome", "seed": 23, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low+sys", "task": "digitsum", "seed": 11, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low+sys", "task": "digitsum", "seed": 23, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low+sys", "task": "dice", "seed": 11, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low+sys", "task": "dice", "seed": 23, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low+sys", "task": "lru", "seed": 11, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low+sys", "task": "lru", "seed": 23, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low+sys", "task": "duration", "seed": 11, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low+sys", "task": "duration", "seed": 23, "ok": false, "think_tokens": 3, "answer_tokens": 2, "wall_s": 1.4, "error": null}
+{"config": "low+sys", "task": "palindrome", "seed": 11, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}
+{"config": "low+sys", "task": "palindrome", "seed": 23, "ok": false, "think_tokens": 0, "answer_tokens": 0, "wall_s": 0.0, "error": "HTTP 507"}

@@ -1,0 +1,4 @@
+{"runtime": "mlx-vlm-dspark-b3", "prompt": "code", "run": 1, "ttft_s": 0.53, "completion_tokens": 768, "decode_tok_s": 26.8, "total_s": 29.2}
+{"runtime": "mlx-vlm-dspark-b3", "prompt": "code", "run": 2, "ttft_s": 0.55, "completion_tokens": 768, "decode_tok_s": 26.8, "total_s": 29.2}
+{"runtime": "mlx-vlm-dspark-b3", "prompt": "chat", "run": 1, "ttft_s": 0.45, "completion_tokens": 768, "decode_tok_s": 18.8, "total_s": 41.3}
+{"runtime": "mlx-vlm-dspark-b3", "prompt": "chat", "run": 2, "ttft_s": 0.5, "completion_tokens": 768, "decode_tok_s": 18.5, "total_s": 42.0}
